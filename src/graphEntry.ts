@@ -14,7 +14,7 @@ import { log, validateInterval, validateOffset } from './utils';
 import localForage from 'localforage';
 import { HassEntity } from 'home-assistant-js-websocket';
 import { DateRange } from 'moment-range';
-import { DEFAULT_STATISTICS_PERIOD, DEFAULT_STATISTICS_TYPE, moment } from './const';
+import { DEFAULT_OFFSET, DEFAULT_STATISTICS_PERIOD, DEFAULT_STATISTICS_TYPE, moment } from './const';
 import SparkMD5 from 'spark-md5';
 import { ChartCardSpanExtConfig, StatisticsPeriod } from './types-config';
 import * as pjson from '../package.json';
@@ -79,7 +79,7 @@ export default class GraphEntry {
     this._realEnd = new Date();
     this._realStart = new Date();
     this._groupByDurationMs = validateInterval(config.group_by.duration, `series[${index}].group_by.duration`);
-    this._groupByOffsetMs = ((validateOffset(this._config.group_by.offset, `series[${index}].group_by.offset`) % this._groupByDurationMs) + this._groupByDurationMs) % this._groupByDurationMs; // Any possible offset is identiacal to one within [0, duration)
+    this._groupByOffsetMs = ((validateOffset(config.group_by.offset || DEFAULT_OFFSET, `series[${index}].group_by.offset`) % this._groupByDurationMs) + this._groupByDurationMs) % this._groupByDurationMs; // Any possible offset is identiacal to one within [0, duration)
     this._md5Config = SparkMD5.hash(`${this._graphSpan}${JSON.stringify(this._config)}${JSON.stringify(span)}`);
   }
 
