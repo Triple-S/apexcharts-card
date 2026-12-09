@@ -1442,7 +1442,7 @@ class ChartsCard extends LitElement {
         return acc;
       }, -1);
     }
-    return {start: new Date(start.getTime() + (offsetStart ?? 0)).getTime(), end: new Date(end.getTime() - (offsetEnd ?? 0)).getTime()};
+    return {start: new Date(start.getTime() + (offsetStart ?? 0)).getTime(), end: new Date(end.getTime() - (offsetEnd ?? 0)).getTime() - 1};
   }
 
   private _invertData(data: EntityCachePoints): EntityCachePoints {
