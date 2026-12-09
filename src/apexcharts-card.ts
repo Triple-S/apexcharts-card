@@ -1796,7 +1796,7 @@ class ChartsCard extends LitElement {
             align: aligned ? serie.group_by.align : undefined,
           }))
         : undefined,
-    );
+    ) - 1;
   }
 
   private _invertData(data: EntityCachePoints): EntityCachePoints {
