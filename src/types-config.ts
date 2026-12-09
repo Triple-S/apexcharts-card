@@ -112,7 +112,7 @@ export interface ChartCardSpanExtConfig {
 
 export type ChartCardStartEnd = 'minute' | 'hour' | 'day' | 'week' | 'month' | 'year' | 'isoWeek';
 
-export type StatisticsPeriod = '5minute' | 'hour' | 'day' | 'week' | 'month';
+export type StatisticsPeriod = '5minute' | '5minute+hour' | 'hour' | 'day' | 'week' | 'month';
 
 // A part of a name, as in the Home Assistant card editor: the entity, device, area or floor name, or a text
 export type EntityNameItem =

@@ -8,6 +8,7 @@ export const MAX_PADDED_BUCKETS = 10000;
 
 const STATISTICS_PERIOD_DURATION: Record<StatisticsPeriod, string> = {
   '5minute': '5min',
+  '5minute+hour': '5min',
   hour: '1h',
   day: '1d',
   week: '1w',

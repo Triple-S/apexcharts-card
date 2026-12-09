@@ -38,15 +38,6 @@ interface StateEntryCache {
 // A series' `transform` code: the state, hass and the history entry give the value
 type Transform = (x: unknown, hass: HomeAssistant | undefined, entity: HassHistoryEntry | StatisticValue | HassEntityState) => number | null;
 
-// Where a statistic is drawn with `align: middle` (the default): the middle of its period, in ms
-const STATISTICS_MIDDLE: Partial<Record<StatisticsPeriod, number>> = {
-  '5minute': 150000, // 2min30s
-  hour: 1800000, // 30min
-  day: 43200000, // 12h
-  week: 259200000, // 3.5d
-};
-const STATISTICS_MIDDLE_MONTH = 1296000000; // 15d
-
 // Lowest and highest points of a history between start and end
 function minMaxOf(
   history: EntityCachePoints,
@@ -399,8 +390,7 @@ export default class GraphEntry {
             );
             let displayDate: number;
             if (!align || align === 'middle') {
-              const middle = STATISTICS_MIDDLE[period || 'hour'] ?? STATISTICS_MIDDLE_MONTH;
-              displayDate = new Date(item.start).getTime() + middle;
+              displayDate = (Number(item.start) + Number(item.end)) / 2;
             } else {
               displayDate = new Date(align === 'start' ? item.start : item.end).getTime();
             }
@@ -624,12 +614,21 @@ export default class GraphEntry {
       start_time: start?.toISOString(),
       end_time: end?.toISOString(),
       statistic_ids: [this._entityID],
-      period,
+      period: period.replace('+hour', ''),
     });
-    if (statistics && this._entityID in statistics) {
-      return statistics[this._entityID];
+
+    const firstTime = Number(statistics?.[this._entityID]?.[0]?.start ?? end?.getTime() ?? Date.now());
+    if (period == '5minute+hour' && start && (firstTime - start.getTime()) > 300000) {
+      const statisticsLong = await this._hass?.callWS<Statistics>({
+        type: 'recorder/statistics_during_period',
+        start_time: start?.toISOString(),
+        end_time: new Date(Math.floor(firstTime / 3600000) * 3600000 - 1).toISOString(),
+        statistic_ids: [this._entityID],
+        period: 'hour',
+      });
+      return [...(statisticsLong?.[this._entityID] ?? []), ...(statistics?.[this._entityID] ?? [])];
     }
-    return undefined;
+    return statistics?.[this._entityID];
   }
 
   private _dataBucketer(history: EntityEntryCache, timeRange: DateRange): HistoryBuckets {
